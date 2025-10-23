@@ -1,0 +1,589 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Porsche Model Filter</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: 'Porsche Next', 'Arial', sans-serif;
+            }
+            
+            body {
+                background: linear-gradient(to bottom, black 0%, #1a0000 100%);
+                color: #333;
+                min-height: 100vh;
+                transition: background 0.3s ease;
+            }
+            
+            .container {
+                display: flex;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+                gap: 30px;
+            }
+
+            /* Navigation Sidebar */
+            .nav-sidebar {
+                width: 80px;
+                background: white;
+                border-radius: 8px;
+                padding: 20px 15px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                height: fit-content;
+                position: relative;
+                transition: width 0.3s ease;
+            }
+
+            .nav-sidebar.expanded {
+                width: 200px;
+            }
+
+            .menu-toggle {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                width: 30px;
+                height: 21px;
+                cursor: pointer;
+            }
+
+            .menu-line {
+                width: 100%;
+                height: 3px;
+                background-color: #e2001a;
+                transition: all 0.3s ease;
+            }
+
+            .nav-links {
+                margin-top: 30px;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.3s ease, visibility 0.3s;
+            }
+
+            .nav-sidebar.expanded .nav-links {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .nav-sidebar h1 {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+                color: #e2001a;
+            }
+            
+            .nav-link {
+                display: block;
+                padding: 10px 0;
+                color: #333;
+                text-decoration: none;
+                border-bottom: 1px solid #eee;
+                transition: color 0.3s;
+            }
+            
+            .nav-link:hover {
+                color: #e2001a;
+            }
+
+            /* Filter Sidebar */
+            .filter-sidebar {
+                width: 300px;
+                background: white;
+                border-radius: 8px;
+                padding: 25px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                height: fit-content;
+            }
+            
+            .filter-section {
+                margin-bottom: 30px;
+            }
+            
+            .filter-section h2 {
+                color: #e2001a;
+                font-size: 1.5rem;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .filter-option {
+                display: flex;
+                align-items: center;
+                margin-bottom: 10px;
+                cursor: pointer;
+            }
+            
+            .filter-option input {
+                margin-right: 10px;
+                accent-color: #e2001a;
+            }
+            
+            .filter-option label {
+                flex: 1;
+                display: flex;
+                justify-content: space-between;
+            }
+            
+            .count {
+                color: #888;
+            }
+            
+            /* Main Content */
+            .main-content {
+                flex: 1;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+            
+            .model-card {
+                background: white;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                transition: transform 0.3s;
+            }
+            
+            .model-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(226, 0, 26, 0.2);
+            }
+            
+            .model-image {
+                width: 100%;
+                height: 180px;
+                object-fit: cover;
+                border-bottom: 3px solid #e2001a;
+            }
+            
+            .model-info {
+                padding: 20px;
+            }
+            
+            .model-name {
+                font-size: 1.3rem;
+                color: #e2001a;
+                margin-bottom: 10px;
+            }
+            
+            .model-variant {
+                color: #666;
+                font-size: 0.9rem;
+                margin-bottom: 15px;
+            }
+            
+            .model-specs {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 15px;
+            }
+            
+            .spec {
+                text-align: center;
+            }
+            
+            .spec-value {
+                font-weight: bold;
+            }
+            
+            .spec-label {
+                font-size: 0.8rem;
+                color: #888;
+            }
+            
+            .model-price {
+                font-weight: bold;
+                text-align: center;
+                margin: 15px 0;
+                font-size: 1.2rem;
+            }
+            
+            .cta-button {
+                display: block;
+                background: #e2001a;
+                color: white;
+                text-align: center;
+                padding: 10px;
+                border-radius: 4px;
+                text-decoration: none;
+                font-weight: bold;
+                transition: background 0.3s;
+            }
+            
+            .cta-button:hover {
+                background: #c00015;
+            }
+            
+            /* Contact Section */
+            .contact-section {
+                background: white;
+                border-radius: 8px;
+                padding: 25px;
+                margin-top: 30px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+            
+            .contact-section h2 {
+                color: #e2001a;
+                margin-bottom: 15px;
+            }
+            
+            .contact-section p {
+                margin-bottom: 20px;
+            }
+            
+            .contact-button {
+                display: inline-block;
+                background: #e2001a;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 4px;
+                text-decoration: none;
+                font-weight: bold;
+                transition: background 0.3s;
+            }
+            
+            .contact-button:hover {
+                background: #c00015;
+            }
+            
+            /* Contact Container */
+            .contact-container {
+                margin-top: 20px;
+            }
+            
+            .contact-content {
+                display: none;
+                background: white;
+                padding: 15px;
+                border-radius: 8px;
+                margin-top: 10px;
+            }
+            
+            .contact-content h2 {
+                color: #e2001a;
+                font-size: 1.2rem;
+                margin-bottom: 10px;
+            }
+            
+            .contact-info p {
+                margin-bottom: 8px;
+                display: flex;
+                align-items: center;
+            }
+            
+            .contact-info i {
+                margin-right: 10px;
+                width: 20px;
+                color: #e2001a;
+            }
+            
+            /* Social Media */
+            .social-icons {
+                display: flex;
+                gap: 1.5rem;
+            }
+            
+            .social-icons a {
+                color: #333;
+                font-size: 1.2rem;
+                transition: color 0.3s;
+            }
+            
+            .social-icons a:hover {
+                color: #e2001a;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <!-- Navigation Sidebar -->
+            <div class="nav-sidebar" id="navSidebar">
+                <div class="menu-toggle" id="menuToggle">
+                    <div class="menu-line"></div>
+                    <div class="menu-line"></div>
+                    <div class="menu-line"></div>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="page2.html" class="nav-link">About</a>
+                    <a href="page3.html" class="nav-link">Models</a>
+                    <a href="page4.html" class="nav-link">Contact</a>
+                </div>
+            </div>
+            
+            <!-- Filter Sidebar -->
+            <div class="filter-sidebar">
+                <div class="filter-section">
+                    <h2>Models</h2>
+                     <div class="filter-option">
+                        <input type="checkbox" id="911">
+                        <label for="911">
+                            <span>911</span>
+                            <span class="count">5</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="taycan">
+                        <label for="taycan">
+                            <span>Taycan</span>
+                            <span class="count">4</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="cayenne">
+                        <label for="cayenne">
+                            <span>Cayenne</span>
+                            <span class="count">3</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="panamera">
+                        <label for="panamera">
+                            <span>Panamera</span>
+                            <span class="count">2</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="718">
+                        <label for="718">
+                            <span>718</span>
+                            <span class="count">6</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="macan">
+                        <label for="macan">
+                            <span>Macan</span>
+                            <span class="count">3</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Contact Section -->
+                <div class="contact-section">
+                    <h2>Locations & Contacts</h2>
+                    <p>Do you have any questions?</p>
+                    <div class="contact-container">
+                        <button id="toggleContactBtn" class="contact-button">
+                            <i class="fas fa-envelope"></i> Get in touch
+                        </button>
+                        
+                        <div class="contact-content" id="contactContent">
+                            <h2><i class="fas fa-map-marker-alt"></i> Porsche Center Manila</h2>
+                            <div class="contact-info">
+                                <p><i class="fas fa-phone"></i> +63 2 8812 5151</p>
+                                <p><i class="fas fa-envelope"></i> manila@porsche.ph</p>
+                                <p><i class="fas fa-clock"></i> Mon-Sat: 9AM-6PM</p>
+                            </div>
+                            
+                            <div class="contact-map">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3861.234126487344!2d121.0463073153201!3d14.583870781899358!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397c9f1f091f3a9%3A0x8a6c4b7b4b5e5e5e!2sPorsche%20Center%20Manila!5e0!3m2!1sen!2sph!4v1620000000000!5m2!1sen!2sph" 
+                                        width="100%" height="200" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Social Media -->
+                <div class="contact-section">
+                    <h2>Social Media</h2>
+                    <p>Get in touch with us via social media.</p>
+                    <div class="social-icons">
+                        <a href="#facebook" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#instagram" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#twitter" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#youtube" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Model cards will appear here -->
+            </div>
+        </div>
+
+        <script>
+            // Model data
+            const modelData = {
+                '911': [
+                    { name: '911 Carrera', variant: 'Base Model', hp: '379', speed: '4.0s', topSpeed: '182 mph', price: '$101,200', image: 'https://files.porsche.com/filestore/image/multimedia/none/992-c2-modelimage-sideshot/model/765dfc51-51bc-11eb-80d1-005056bbdc38/porsche-model.png' },
+                    { name: '911 Carrera S', variant: 'S Model', hp: '443', speed: '3.5s', topSpeed: '191 mph', price: '$116,300', image: 'https://files.porsche.com/filestore/image/multimedia/none/992-c2s-modelimage-sideshot/model/765dfc51-51bc-11eb-80d1-005056bbdc38/porsche-model.png' },
+                    { name: '911 Carrera 4S', variant: 'AWD Model', hp: '443', speed: '3.4s', topSpeed: '190 mph', price: '$122,100', image: 'https://files.porsche.com/filestore/image/multimedia/none/992-c4s-modelimage-sideshot/model/765dfc51-51bc-11eb-80d1-005056bbdc38/porsche-model.png' },
+                    { name: '911 Turbo S', variant: 'Turbo', hp: '640', speed: '2.6s', topSpeed: '205 mph', price: '$207,000', image: 'https://files.porsche.com/filestore/image/multimedia/none/911-tus-modelimage-sideshot/model/930894f1-6214-11ea-80c8-005056bbdc38/porsche-model.png'},
+                    { name: '911 GT3', variant: 'Track Focused', hp: '502', speed: '3.2s', topSpeed: '197 mph', price: '$161,100', image: 'https://files.porsche.com/filestore/image/multimedia/none/992-gt3-modelimage-sideshot/model/765dfc51-51bc-11eb-80d1-005056bbdc38/porsche-model.png' }
+                ],
+                'taycan': [
+                    { name: 'Taycan', variant: 'Base Model', hp: '402', speed: '5.1s', topSpeed: '143 mph', price: '$82,700', image: 'https://files.porsche.com/filestore/image/multimedia/none/j1-taycan-modelimage-sideshot/model/dce2cfdf-6b34-11ea-80d1-005056bbdc38/porsche-model.png' },
+                    { name: 'Taycan 4S', variant: 'AWD', hp: '482', speed: '3.8s', topSpeed: '155 mph', price: '$103,800', image: 'https://files.porsche.com/filestore/image/multimedia/none/j1-taycan-4s-modelimage-sideshot/model/191f8568-6b35-11ea-80d1-005056bbdc38/porsche-model.png' },
+                    { name: 'Taycan Turbo', variant: 'Performance', hp: '670', speed: '3.0s', topSpeed: '161 mph', price: '$150,900', image: 'https://www.porsche-moscow.ru/photos/cars/custom/445646_6YHsbhmtalgx4wO6RWUQpOxEBnerRxF2.jpg.optimized.png' },
+                    { name: 'Taycan Turbo S', variant: 'Top Performance', hp: '750', speed: '2.6s', topSpeed: '161 mph', price: '$185,000', image: 'https://www.porsche-moscow.ru/photos/cars/custom/445646_6YHsbhmtalgx4wO6RWUQpOxEBnerRxF2.jpg.optimized.png' }
+                ],
+                
+                'cayenne': [
+                    { name: 'Cayenne', variant: 'Base Model', hp: '335', speed: '5.9s', topSpeed: '152 mph', price: '$67,500', image: 'https://files.porsche.com/filestore/image/multimedia/none/e3-2nd-cayenne-modelimage-sideshot/model/5a8a5e0a-5b4e-11ec-80d1-005056bbdc38/porsche-model.png' },
+                    { name: 'Cayenne S', variant: 'S Model', hp: '434', speed: '4.7s', topSpeed: '164 mph', price: '$86,300', image: 'https://files.porsche.com/filestore/image/multimedia/none/e3-2nd-cayenne-s-modelimage-sideshot/model/5a8a5e0a-5b4e-11ec-80d1-005056bbdc38/porsche-model.png' },
+                    { name: 'Cayenne Turbo GT', variant: 'Top Performance', hp: '631', speed: '3.1s', topSpeed: '186 mph', price: '$171,300', image: 'https://files.porsche.com/filestore/image/multimedia/none/e3-2nd-cayenne-coupe-tu-phev-performance-package-modelimage-sideshot/model/b18bae57-5300-11ee-8107-005056bbdc38/porsche-model.png' }
+                ],
+                
+                'panamera': [
+                    { name: 'Panamera', variant: 'Base Model', hp: '325', speed: '5.4s', topSpeed: '164 mph', price: '$87,200', image: 'https://files.porsche.com/filestore/image/multimedia/none/971-g2-2nd-4-e-hy-modelimage-sideshot/model/6dc18f1d-fd8e-11ea-80d1-005056bbdc38/porsche-model.png' },
+                    { name: 'Panamera 4S', variant: 'AWD Model', hp: '443', speed: '3.9s', topSpeed: '179 mph', price: '$105,000', image: 'https://files.porsche.com/filestore/image/multimedia/none/971-g2-2nd-4-e-hy-pe-modelimage-sideshot/model/6748ca00-4140-11ec-80e2-005056bbdc38/porsche-model.png' }
+                ],
+
+                '718': [
+                    { name: '718 Cayman', variant: 'Base Model', hp: '300', speed: '4.9s', topSpeed: '170 mph', price: '$60,500',  image : 'https://files.porsche.com/filestore/image/multimedia/none/982-718-bo-modelimage-sideshot/model/7f271e19-fee1-11ed-8103-005056bbdc38/porsche-model.png' },
+                    { name: '718 Boxster', variant: 'Convertible', hp: '300', speed: '5.1s', topSpeed: '170 mph', price: '$62,600', image: 'https://www.pngmart.com/files/22/Porsche-718-Boxster-PNG-Image.png' },
+                    { name: '718 Cayman S', variant: 'S Model', hp: '350', speed: '4.2s', topSpeed: '177 mph', price: '$72,600', image: 'https://files.porsche.com/filestore/image/multimedia/none/982-718-c7s-modelimage-sideshot/model/af021b27-d5ba-11ec-80ef-005056bbdc38/porsche-model.png' },
+                    { name: '718 Boxster S', variant: 'S Convertible', hp: '350', speed: '4.4s', topSpeed: '177 mph', price: '$74,700', image: 'https://files.porsche.com/filestore/image/multimedia/none/982-718-bos-modelimage-sideshot/model/94e4e69f-bbf3-11ec-80ed-005056bbdc38/porsche-model.png' },
+                    { name: '718 Cayman GT4', variant: 'Track Focused', hp: '420', speed: '3.9s', topSpeed: '188 mph', price: '$100,200', image: 'https://files.porsche.com/filestore/image/multimedia/none/982-718-cayman-gt4rs-modelimage-sideshot/model/ca8f53c1-f3b7-11ed-8103-005056bbdc38/porsche-model.png' },
+                    { name: '718 Boxster Spyder', variant: 'Convertible', hp: '420', speed: '4.0s', topSpeed: '187 mph', price: '$103,400', image: 'https://files.porsche.com/filestore/image/multimedia/none/982-718spyder-modelimage-sideshot/model/d9552a39-8616-11e9-80c4-005056bbdc38/porsche-model.png' }
+                    
+                ],
+        
+                'macan': [
+                    { name : 'Macan', variant: 'Base Model', hp: '265', speed: '6.4s', topSpeed: '141 mph', price: '$54,900', image: 'https://files.porsche.com/filestore/image/multimedia/none/pa-tu-modelimage-sideshot/thumbwhite/29c78500-fa51-11e9-80c6-005056bbdc38/porsche-thumbwhite.jpg' },
+                    { name: 'Macan S', variant: 'S Model', hp: '354', speed: '5.1s', topSpeed: '157 mph', price: '$60,900', image: 'https://files.porsche.com/filestore/image/multimedia/none/pa3-s-modelimage-sideshot/model/1b5ff6f9-c16c-11ec-80ef-005056bbdc38/porsche-model.png' },
+                    { name: 'Macan GTS', variant: 'Performance Model', hp: '380', speed: '4.7s', topSpeed: '162 mph', price: '$73,400', image: 'https://porsche-vietnam.vn/wp-content/uploads/2021/11/pa3-gts-modelimage-sideshot.png' }
+                ]
+            };
+
+            // Get DOM elements
+            const checkboxes = document.querySelectorAll('.filter-option input');
+            const mainContent = document.querySelector('.main-content');
+            const allCheckbox = document.getElementById('all');
+            const toggleContactBtn = document.getElementById('toggleContactBtn');
+            const contactContent = document.getElementById('contactContent');
+            const menuToggle = document.getElementById('menuToggle');
+            const navSidebar = document.getElementById('navSidebar');
+
+                // Function to display models
+            function displayModels(selectedModel) {
+                mainContent.innerHTML = '';
+                
+                if (selectedModel === 'all') {
+                    // Show all models
+                    for (const model in modelData) {
+                        modelData[model].forEach(variant => {
+                            createModelCard(variant);
+                        });
+                    }
+                } else if (modelData[selectedModel]) {
+                    // Show only the selected model
+                    modelData[selectedModel].forEach(variant => {
+                        createModelCard(variant);
+                    });
+                }
+            }
+
+        
+
+            // Event listeners for checkboxes
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    // Clear all checkboxes except the one just clicked
+                    checkboxes.forEach(cb => {
+                        if (cb !== this) cb.checked = false;
+                    });
+                    
+                    // Display models for the checked checkbox
+                    if (this.checked) {
+                        displayModels(this.id);
+                    } else {
+                        // If nothing is checked, show nothing
+                        mainContent.innerHTML = '';
+                    }
+                });
+            });
+
+                // Function to create model card
+                function createModelCard(variant) {
+                    const card = document.createElement('div');
+                    card.className = 'model-card';
+                    card.innerHTML = `
+                        <img src="${variant.image}" alt="${variant.name}" class="model-image">
+                        <div class="model-info">
+                            <h3 class="model-name">${variant.name}</h3>
+                            <p class="model-variant">${variant.variant}</p>
+                            <div class="model-specs">
+                                <div class="spec">
+                                    <div class="spec-value">${variant.hp} HP</div>
+                                    <div class="spec-label">Power</div>
+                                </div>
+                                <div class="spec">
+                                    <div class="spec-value">${variant.speed}</div>
+                                    <div class="spec-label">0-60 mph</div>
+                                </div>
+                                <div class="spec">
+                                    <div class="spec-value">${variant.topSpeed}</div>
+                                    <div class="spec-label">Top Speed</div>
+                                </div>
+                            </div>
+                            <div class="model-price">${variant.price}</div>
+                            <a href="#" class="cta-button">Inquire Now</a>
+                        </div>
+                    `;
+                    mainContent.appendChild(card);
+                }
+
+                // Event listeners for checkboxes
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        if (this.id === 'all' && this.checked) {
+                            // Uncheck other boxes when "All" is selected
+                            checkboxes.forEach(cb => {
+                                if (cb.id !== 'all') cb.checked = false;
+                            });
+                            displayModels('all');
+                        } else if (this.id !== 'all' && this.checked) {
+                            // Uncheck "All" when specific model is selected
+                            allCheckbox.checked = false;
+                            displayModels(this.id);
+                        } else if (!this.checked && !Array.from(checkboxes).some(cb => cb.checked && cb.id !== 'all')) {
+                            // If no boxes are checked, check "All"
+                            allCheckbox.checked = true;
+                            displayModels('all');
+                        }
+                    });
+                });
+
+                // Toggle contact information
+                toggleContactBtn.addEventListener('click', function() {
+                    if (contactContent.style.display === 'block') {
+                        contactContent.style.display = 'none';
+                    } else {
+                        contactContent.style.display = 'block';
+                    }
+                });
+
+                // Toggle navigation menu
+                menuToggle.addEventListener('click', function() {
+                    navSidebar.classList.toggle('expanded');
+                });
+
+                // Scroll effect for gradient background
+                window.addEventListener('scroll', function() {
+                    // Calculate scroll percentage (0 at top, 1 at bottom)
+                    const scrollPercentage = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+                    
+                    // Calculate the red component (0 at top, 255 at bottom)
+                    const redComponent = Math.min(255, Math.floor(scrollPercentage * 255));
+                    
+                    // Create the gradient color stops
+                    const startColor = `rgb(${redComponent}, 0, 0)`;
+                    const endColor = `rgb(${Math.floor(redComponent * 0.6)}, 0, 0)`;
+                    
+                    // Apply the gradient to the body
+                    document.body.style.background = `linear-gradient(to bottom, ${startColor} 0%, ${endColor} 100%)`;
+                });
+            </script>
+        </body>
+        </html>
